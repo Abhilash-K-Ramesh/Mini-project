@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback - Sign Language Converter</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename= 'feedback.css')}}">
+</head>
+<body>
+    <div class="header">
+        <div class="logo">SIGN LANGUAGE CONVERTER</div>
+        <div class="menu-container">
+        {% if 'user_id' in session %}
+            <button class="signup-button" onclick="window.location.href='/logout'">Log Out</button>
+        {% else %}
+            <button class="signup-button" onclick="window.location.href='/signup'">Sign Up</button>
+        {% endif %}
+
+            <nav class="navbar">
+                <a href="/">Home</a>
+                <a href="https://www.dictionary.com">Word Storage</a>
+                <a href="/feedback">Feedback</a>
+            </nav>
+            <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>Feedback</h2>
+        <p>We value your feedback! Please let us know how we can improve.</p>
+        
+        <!-- Rating System -->
+        <div class="rating">
+            <p>How would you rate your experience?</p>
+            <div class="star-rating">
+                <span class="star" data-value="1" onclick="rate(1)">&#9733;</span>
+                <span class="star" data-value="2" onclick="rate(2)">&#9733;</span>
+                <span class="star" data-value="3" onclick="rate(3)">&#9733;</span>
+                <span class="star" data-value="4" onclick="rate(4)">&#9733;</span>
+                <span class="star" data-value="5" onclick="rate(5)">&#9733;</span>
+            </div>
+            <p id="ratingText">Select a rating</p>
+        </div>
+
+        <!-- Feedback Form -->
+        <div class="feedback-form">
+            <label for="feedback">Your Feedback:</label>
+            <textarea id="feedback" placeholder="Tell us what you think..."></textarea>
+            <button onclick="submitFeedback()">Submit Feedback</button>
+        </div>
+
+        <!-- Thank You Message (Hidden by Default) -->
+        <div id="thankYouMessage" class="thank-you-message">
+            <h3>Thank You!</h3>
+            <p>We appreciate your feedback. It helps us improve.</p>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>&copy; 2025 Sign Language Converter. All rights reserved.</p>
+        <a href="#">Privacy Policy</a> | <a href="#">Terms of Service</a>
+    </div>
+    <script>
+        let selectedRating = 0;
+
+        function rate(value) {
+            selectedRating = value;
+            document.getElementById("ratingText").innerText = `You rated: ${value} stars`;
+        }
+
+        function submitFeedback() {
+            const feedbackText = document.getElementById("feedback").value.trim();
+            if (selectedRating === 0 || feedbackText === "") {
+                alert("Please select a rating and provide feedback.");
+                return;
+            }
+
+            fetch("/submit_feedback", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    rating: selectedRating,
+                    feedback: feedbackText
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById("thankYouMessage").style.display = "block";
+                    document.getElementById("feedback").value = "";
+                    document.getElementById("ratingText").innerText = "Select a rating";
+                    selectedRating = 0;
+                } else {
+                    alert("Error submitting feedback. Please try again.");
+                }
+            })
+            .catch(error => console.error("Error:", error));
+        }
+    </script>
+    <script src="{{ url_for('static', filename= 'script.js')}}"></script>
+</body>
+</html>
